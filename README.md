@@ -9,7 +9,7 @@ Der `updater`-Container holt alle 5 Minuten den neuesten Stand von GitHub – ei
 2. Committen und pushen. Fertig – eine Liste muss nicht gepflegt werden, die Seite liest den Ordner selbst aus.
 
 Tipps:
-- **Dateiname = Bildtitel.** `2026-08-12_Milchstraße-am-Brocken.jpg` wird zu „Milchstraße am Brocken“. Das Datum vorne sortiert die Bilder (neueste zuerst) und wird nicht angezeigt. Kamera-Namen wie `IMG_1234.jpg` bekommen keinen Titel.
+- Der Dateiname wird nicht angezeigt (nur als Alternativtext für Screenreader). Das Datum vorne (`2026-08-12_…`) sortiert die Bilder, neueste zuerst.
 - **Aufnahmedaten** (Kamera, Brennweite, Blende, Verschlusszeit, ISO) liest die Seite automatisch aus den EXIF-Daten der Datei und zeigt sie unter jedem Bild. Beim Export die Metadaten also drinlassen (Lightroom: „Alle Metadaten außer Personen- und Standortinformationen“). Standort/GPS vorher entfernen.
 - Neue Kameramodelle bekommen ihren schönen Namen über `KAMERAS` in `index.html` (z. B. `'ILCE-7CM2': 'Sony α7C II'`).
 - Vor dem Hochladen verkleinern: lange Seite ca. 2400 px, JPEG-Qualität ~85 (z. B. beim Export in Ansel). Das hält die Seite schnell und das Repo klein.

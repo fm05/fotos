@@ -283,7 +283,6 @@ function zeigen() {
     btn.appendChild(img);
     btn.onclick = () => oeffnen(i);
     const cap = document.createElement('figcaption');
-    if (f.titel) { const b = document.createElement('b'); b.textContent = f.titel; cap.appendChild(b); }
     const zeile = document.createElement('div'); zeile.className = 'daten'; cap.appendChild(zeile);
     aufnahmedaten(f).then(d => datenZeile(zeile, d));
     fig.append(btn, cap);
@@ -314,7 +313,6 @@ function gehe(i) {
   lbBild.src = f.src; lbBild.alt = f.titel || '';
   $('lbZahl').textContent = (aktuell + 1) + ' / ' + n;
   const t = $('lbText'); t.innerHTML = '';
-  if (f.titel) { const b = document.createElement('b'); b.textContent = f.titel; t.appendChild(b); }
   if (f.album) t.appendChild(document.createTextNode(f.album));
   const zeile = document.createElement('div'); zeile.className = 'daten'; t.appendChild(zeile);
   aufnahmedaten(f).then(d => { if (sicht[aktuell] === f) datenZeile(zeile, d); });
