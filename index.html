@@ -51,9 +51,11 @@ nav a:hover{color:var(--ink)}
 .foto img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease,transform .8s ease}
 .foto.da img{opacity:1}
 .foto:hover img{transform:scale(1.012)}
-.foto figcaption{font-size:13px;color:var(--mute);padding-top:8px;min-height:1.6em;opacity:0;transition:opacity .25s}
-.foto:hover figcaption,.foto:focus-within figcaption{opacity:1}
-@media(hover:none){.foto figcaption{opacity:1}}
+.foto figcaption{padding-top:9px;line-height:1.45}
+.foto figcaption b{display:block;font:400 19px/1.25 var(--serif);color:var(--ink);margin-bottom:2px}
+.daten{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:1.45em}
+.daten span{white-space:nowrap}
+.daten .kamera{color:var(--ink)}
 .leer{border:1px solid var(--line);padding:clamp(48px,10vw,120px) 24px;text-align:center}
 .leer p{font:400 clamp(28px,4vw,40px)/1.1 var(--serif);margin:0 0 8px}
 .leer small{color:var(--mute);font-size:15px}
@@ -72,6 +74,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border
 .lb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 18px 50px -28px rgba(0,0,0,.35);transition:opacity .2s}
 .lb .unten{padding:14px var(--pad) 22px;text-align:center;font-size:14px;color:var(--mute);min-height:58px}
 .lb .unten b{display:block;font:400 22px/1.2 var(--serif);color:var(--ink)}
+.lb .unten .daten{justify-content:center;margin-top:4px}
 .knopf{font:inherit;background:none;border:0;color:var(--mute);width:48px;height:48px;display:grid;place-items:center;cursor:pointer;border-radius:50%;transition:color .2s,background .2s}
 .knopf:hover{color:var(--ink);background:var(--tile)}
 .knopf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -165,11 +168,71 @@ const pfadTeil = s => s.split('/').map(encodeURIComponent).join('/');
 const schoen = s => s.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 function titel(datei) {
   let t = datei.replace(/\.[^.]+$/, '');
-  if (KAMERA.test(t) || /^\d+$/.test(t)) return '';
   t = t.replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{2}(?:[-_. ]?\d{2,6})?[\s_-]*/, '');
+  if (!t || KAMERA.test(t) || /^\d+$/.test(t)) return '';
   return schoen(t);
 }
 const absteigend = (a, b) => b.datei.localeCompare(a.datei, 'de', { numeric: true });
+
+// ===== Aufnahmedaten (EXIF) direkt aus der JPEG-Datei lesen =====
+const KAMERAS = { 'ILCE-7CM2': 'Sony α7C II', 'ILCE-7C': 'Sony α7C', 'ILCE-6400': 'Sony α6400', 'ILCE-7M4': 'Sony α7 IV', 'ILCE-7M3': 'Sony α7 III' };
+function exifAuswerten(buf) {
+  const v = new DataView(buf);
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 4 < v.byteLength) {
+    const m = v.getUint16(o), len = v.getUint16(o + 2);
+    if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { // "Exif"
+      const t = o + 10, le = v.getUint16(t) === 0x4949;
+      const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+      const lesen = (ifd, r) => {
+        const n = u16(ifd);
+        for (let i = 0; i < n; i++) {
+          const e = ifd + 2 + i * 12, tag = u16(e), typ = u16(e + 2), cnt = u32(e + 4);
+          let wert;
+          if (typ === 2) { const p = cnt > 4 ? u32(e + 8) : e + 8; wert = ''; for (let k = 0; k < cnt - 1; k++) wert += String.fromCharCode(v.getUint8(t + p + k)); wert = wert.trim(); }
+          else if (typ === 3) wert = u16(e + 8);
+          else if (typ === 4) wert = u32(e + 8);
+          else if (typ === 5 || typ === 10) { const p = u32(e + 8), z = u32(p), nn = u32(p + 4); wert = nn ? z / nn : 0; }
+          r[tag] = wert;
+        }
+        return r;
+      };
+      const r = lesen(u32(4), {});
+      if (r[0x8769]) lesen(r[0x8769], r);
+      return r;
+    }
+    if (m === 0xFFDA || len < 2) break;
+    o += 2 + len;
+  }
+  return null;
+}
+const zeit = s => s >= 1 ? (Math.round(s * 10) / 10).toString().replace('.', ',') + ' s' : '1/' + Math.round(1 / s) + ' s';
+const zahl = (x, d) => (Math.round(x * 10 ** d) / 10 ** d).toString().replace('.', ',');
+async function aufnahmedaten(f) {
+  if (f.daten !== undefined) return f.daten;
+  f.daten = null;
+  try {
+    const r = await fetch(f.src, { headers: { Range: 'bytes=0-131071' } });
+    const e = exifAuswerten(await r.arrayBuffer());
+    if (e) {
+      const modell = e[272] || '';
+      const marke = (e[271] || '').replace(/^SONY$/i, 'Sony').replace(/ CORPORATION$/i, '');
+      const d = [];
+      if (modell) d.push(['kamera', KAMERAS[modell] || (modell.toLowerCase().startsWith(marke.toLowerCase()) ? modell : (marke + ' ' + modell).trim())]);
+      if (e[37386]) d.push(['', zahl(e[37386], 0) + ' mm']);
+      if (e[33437]) d.push(['', 'f/' + zahl(e[33437], 1)]);
+      if (e[33434]) d.push(['', zeit(e[33434])]);
+      if (e[34855]) d.push(['', 'ISO ' + e[34855]]);
+      f.daten = d.length ? d : null;
+    }
+  } catch (err) {}
+  return f.daten;
+}
+function datenZeile(ziel, d) {
+  ziel.textContent = '';
+  (d || []).forEach(([k, txt]) => { const s = document.createElement('span'); if (k) s.className = k; s.textContent = txt; ziel.appendChild(s); });
+}
 
 async function laden() {
   const wurzel = await liste(KONFIG.ordner);
@@ -219,7 +282,10 @@ function zeigen() {
     if (f.verhaeltnis) btn.style.aspectRatio = f.verhaeltnis;
     btn.appendChild(img);
     btn.onclick = () => oeffnen(i);
-    const cap = document.createElement('figcaption'); cap.textContent = f.titel;
+    const cap = document.createElement('figcaption');
+    if (f.titel) { const b = document.createElement('b'); b.textContent = f.titel; cap.appendChild(b); }
+    const zeile = document.createElement('div'); zeile.className = 'daten'; cap.appendChild(zeile);
+    aufnahmedaten(f).then(d => datenZeile(zeile, d));
     fig.append(btn, cap);
     sp[i % spaltenZahl].appendChild(fig);
   });
@@ -250,6 +316,8 @@ function gehe(i) {
   const t = $('lbText'); t.innerHTML = '';
   if (f.titel) { const b = document.createElement('b'); b.textContent = f.titel; t.appendChild(b); }
   if (f.album) t.appendChild(document.createTextNode(f.album));
+  const zeile = document.createElement('div'); zeile.className = 'daten'; t.appendChild(zeile);
+  aufnahmedaten(f).then(d => { if (sicht[aktuell] === f) datenZeile(zeile, d); });
   [1, -1].forEach(d => { const p = new Image(); p.src = sicht[(aktuell + d + n) % n].src; });
 }
 $('lbZu').onclick = schliessen;
