@@ -50,7 +50,8 @@ configs:
           add_header Cache-Control "no-cache";
         }
 
-        location ~* \.(jpe?g|png|webp|avif|gif|woff2)$ {
+        # $$ = ein $ (Compose-Escaping)
+        location ~* \.(jpe?g|png|webp|avif|gif|woff2)$$ {
           expires 7d;
           add_header Cache-Control "public";
         }
