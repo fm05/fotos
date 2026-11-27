@@ -1,0 +1,60 @@
+# Dockge-Stack "fotos" – Foto-Website
+# Erreichbar im LAN unter http://192.168.178.154:8082, öffentlich über den Cloudflare-Tunnel "proxmox".
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    depends_on:
+      - updater
+
+  updater:
+    image: alpine/git
+    restart: unless-stopped
+    volumes:
+      - ./html:/git
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        git config --global --add safe.directory /git
+        [ -d /git/.git ] || git clone https://github.com/fm05/fotos.git /git
+        while true; do git -C /git pull --ff-only -q || true; sleep 300; done
+
+configs:
+  nginx_conf:
+    content: |
+      server {
+        listen 80;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html;
+        charset utf-8;
+        server_tokens off;
+
+        # Git-Daten und Repo-Dateien nicht ausliefern
+        location ~ /\.            { deny all; return 404; }
+        location = /compose.yaml  { return 404; }
+        location = /README.md     { return 404; }
+
+        # Bilderordner: Dateiliste als JSON, damit die Seite neue Bilder automatisch findet
+        location /bilder/ {
+          autoindex on;
+          autoindex_format json;
+          add_header Cache-Control "no-cache";
+        }
+
+        location ~* \.(jpe?g|png|webp|avif|gif|woff2)$ {
+          expires 7d;
+          add_header Cache-Control "public";
+        }
+
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+      }

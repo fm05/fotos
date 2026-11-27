@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frederik Meyer · Fotografie</title>
+<meta name="description" content="Fotos von Frederik Meyer">
+<style>
+/* VOICE   ruhig, hell, zurückhaltend – die Fotos sprechen
+   IDEA    ein weißes Passepartout an einer Galeriewand: viel Rand, kleine Bildschilder
+   PICTURE die Fotos selbst, ab der ersten Bildschirmhöhe, ungeschnitten
+   COLOUR+TYPE Weiß, Tintenschwarz, ein Zinnober-Punkt; Instrument Serif + Inter (lokal)
+   LAYOUT  schmale Kopfzeile, Alben als Textreiter, 1–3 Spalten, Lightbox im selben Weiß */
+@font-face{font-family:"Instrument Serif";src:url(schriften/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(schriften/instrument-serif-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:100 900;src:url(schriften/inter-latin-wght-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#131312);--ink:light-dark(#171716,#edece8);--mute:light-dark(#7b7973,#9b9992);
+  --line:light-dark(#ebe9e4,#2a2a27);--tile:light-dark(#f3f2ef,#1e1e1c);--accent:light-dark(#d4452a,#ff7d61);
+  --serif:"Instrument Serif",ui-serif,Georgia,"Times New Roman",serif;--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gap:clamp(14px,2.2vw,28px);--pad:max(5vw,18px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--pad)}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding-top:clamp(32px,6vw,72px);padding-bottom:clamp(20px,3vw,36px)}
+.marke{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.marke h1{font:400 clamp(36px,5vw,52px)/1.05 var(--serif);margin:0;letter-spacing:-.01em}
+.marke span{font:italic 400 clamp(20px,2.4vw,26px)/1 var(--serif);color:var(--mute)}
+nav{display:flex;gap:4px 22px;flex-wrap:wrap}
+nav a{font-size:15px;color:var(--mute);padding:10px 0;transition:color .2s}
+nav a:hover{color:var(--ink)}
+
+.leiste{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0 var(--gap)}
+.alben{display:flex;gap:2px 18px;flex-wrap:wrap}
+.alben button{font:inherit;font-size:15px;background:none;border:0;color:var(--mute);padding:12px 0;min-height:44px;cursor:pointer;position:relative}
+.alben button:hover{color:var(--ink)}
+.alben button[aria-pressed=true]{color:var(--ink)}
+.alben button[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.zahl{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.zahl em{font-style:normal;margin-left:10px}
+
+.galerie{display:flex;gap:var(--gap);align-items:flex-start}
+.spalte{flex:1;display:flex;flex-direction:column;gap:var(--gap)}
+.foto{margin:0;cursor:zoom-in}
+.foto .rahmen{display:block;width:100%;background:var(--tile);aspect-ratio:3/2;overflow:hidden;border:0;padding:0;cursor:zoom-in}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease,transform .8s ease}
+.foto.da img{opacity:1}
+.foto:hover img{transform:scale(1.012)}
+.foto figcaption{font-size:13px;color:var(--mute);padding-top:8px;min-height:1.6em;opacity:0;transition:opacity .25s}
+.foto:hover figcaption,.foto:focus-within figcaption{opacity:1}
+@media(hover:none){.foto figcaption{opacity:1}}
+.leer{border:1px solid var(--line);padding:clamp(48px,10vw,120px) 24px;text-align:center}
+.leer p{font:400 clamp(28px,4vw,40px)/1.1 var(--serif);margin:0 0 8px}
+.leer small{color:var(--mute);font-size:15px}
+
+.ueber{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px var(--gap);border-top:1px solid var(--line);margin-top:clamp(56px,9vw,120px);padding:clamp(28px,4vw,48px) 0}
+.ueber h2{font:400 clamp(32px,4vw,44px)/1.05 var(--serif);margin:0}
+.ueber p{margin:0 0 1em;max-width:62ch;font-size:17px}
+.ueber .kontakt a{border-bottom:1px solid var(--line);transition:border-color .2s}
+.ueber .kontakt a:hover{border-color:var(--accent)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--mute)}
+
+.lb{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,var(--bg) 97%,transparent);display:grid;grid-template-rows:auto minmax(0,1fr) auto;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.lb.auf{opacity:1;visibility:visible;transition:opacity .25s}
+.lb .oben{display:flex;justify-content:space-between;align-items:center;padding:10px var(--pad)}
+.lb .buehne{display:flex;align-items:center;justify-content:center;padding:0 clamp(8px,6vw,88px);touch-action:pan-y;position:relative}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 18px 50px -28px rgba(0,0,0,.35);transition:opacity .2s}
+.lb .unten{padding:14px var(--pad) 22px;text-align:center;font-size:14px;color:var(--mute);min-height:58px}
+.lb .unten b{display:block;font:400 22px/1.2 var(--serif);color:var(--ink)}
+.knopf{font:inherit;background:none;border:0;color:var(--mute);width:48px;height:48px;display:grid;place-items:center;cursor:pointer;border-radius:50%;transition:color .2s,background .2s}
+.knopf:hover{color:var(--ink);background:var(--tile)}
+.knopf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lb .zurueck,.lb .weiter{position:absolute;top:50%;margin-top:-24px}
+.lb .zurueck{left:clamp(4px,2vw,24px)}.lb .weiter{right:clamp(4px,2vw,24px)}
+@media(max-width:600px){
+  header{flex-direction:column;align-items:flex-start}
+  .ueber{grid-template-columns:minmax(0,1fr)}
+  .lb .zurueck,.lb .weiter{display:none}
+  .lb .buehne{padding:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="marke" href="#"><h1 id="name">Frederik Meyer</h1><span id="untertitel">Fotografie</span></a>
+    <nav aria-label="Hauptmenü"><a href="#galerie">Galerie</a><a href="#ueber">Über mich</a></nav>
+  </header>
+
+  <main id="galerie">
+    <div class="leiste">
+      <div class="alben" id="alben" role="group" aria-label="Alben"></div>
+      <div class="zahl" id="zahl" aria-live="polite"></div>
+    </div>
+    <div class="galerie" id="raster"></div>
+  </main>
+
+  <section class="ueber" id="ueber" aria-labelledby="ueber-titel">
+    <h2 id="ueber-titel">Über mich</h2>
+    <div>
+      <!-- Hier kannst du deinen eigenen Text schreiben. -->
+      <p>Hier sammle ich Fotos, die ich selbst gemacht habe – unterwegs, zu Hause und überall dazwischen.</p>
+      <p class="kontakt" id="kontakt" hidden>Schreib mir gern: <a id="mail" href="#"></a></p>
+    </div>
+  </section>
+
+  <footer><span id="copy"></span><span>Alle Bilder: eigene Aufnahmen</span></footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Bildansicht" aria-hidden="true">
+  <div class="oben">
+    <span class="zahl" id="lbZahl"></span>
+    <button class="knopf" id="lbZu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="buehne" id="buehne">
+    <button class="knopf zurueck" id="lbZurueck" aria-label="Vorheriges Bild"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img id="lbBild" alt="">
+    <button class="knopf weiter" id="lbWeiter" aria-label="Nächstes Bild"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="unten" id="lbText"></div>
+</div>
+
+<script>
+{
+// ===== Einstellungen =====
+const KONFIG = {
+  name: 'Frederik Meyer',
+  untertitel: 'Fotografie',
+  email: '',            // z. B. 'hallo@fm05.link' – leer lassen, dann wird kein Kontakt angezeigt
+  ordner: 'bilder/',    // Bilder hier ablegen; Unterordner werden zu Alben
+  hinweis: ''           // kleiner Hinweis neben der Bildanzahl (normalerweise leer)
+};
+// ==========================
+
+const $ = id => document.getElementById(id);
+const BILD = /\.(jpe?g|png|webp|avif|gif)$/i;
+const KAMERA = /^(img|dsc|_dsc|dscf|dscn|pxl|dji|gopr|gp|p\d|r\d|imag|photo|bild)[\s_-]*\d/i;
+let fotos = [], sicht = [], album = 'Alle', aktuell = -1, spaltenZahl = 0;
+
+$('name').textContent = KONFIG.name;
+$('untertitel').textContent = KONFIG.untertitel;
+document.title = KONFIG.name + ' · ' + KONFIG.untertitel;
+$('copy').textContent = '© ' + new Date().getFullYear() + ' ' + KONFIG.name;
+if (KONFIG.email) { $('kontakt').hidden = false; $('mail').textContent = KONFIG.email; $('mail').href = 'mailto:' + KONFIG.email; }
+
+// Ordnerinhalt holen: zuerst nginx-Verzeichnisliste (JSON), sonst liste.json
+async function liste(pfad) {
+  for (const url of [pfad, pfad + 'liste.json']) {
+    try {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (Array.isArray(j)) return j.filter(e => e && typeof e.name === 'string' && !e.name.startsWith('.'));
+    } catch (e) {}
+  }
+  return [];
+}
+const pfadTeil = s => s.split('/').map(encodeURIComponent).join('/');
+const schoen = s => s.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+function titel(datei) {
+  let t = datei.replace(/\.[^.]+$/, '');
+  if (KAMERA.test(t) || /^\d+$/.test(t)) return '';
+  t = t.replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{2}(?:[-_. ]?\d{2,6})?[\s_-]*/, '');
+  return schoen(t);
+}
+const absteigend = (a, b) => b.datei.localeCompare(a.datei, 'de', { numeric: true });
+
+async function laden() {
+  const wurzel = await liste(KONFIG.ordner);
+  const dateien = e => e.type !== 'directory' && BILD.test(e.name);
+  const lose = wurzel.filter(dateien).map(e => ({ datei: e.name, src: KONFIG.ordner + pfadTeil(e.name), titel: titel(e.name), album: '' }));
+  const ordner = wurzel.filter(e => e.type === 'directory').map(e => e.name.replace(/\/$/, ''));
+  const alben = await Promise.all(ordner.map(async o => {
+    const inhalt = await liste(KONFIG.ordner + pfadTeil(o) + '/');
+    return inhalt.filter(dateien).map(e => ({ datei: e.name, src: KONFIG.ordner + pfadTeil(o) + '/' + pfadTeil(e.name), titel: titel(e.name), album: schoen(o) }));
+  }));
+  fotos = lose.concat(...alben).sort(absteigend);
+  const namen = [...new Set(alben.filter(a => a.length).map(a => a[0].album))].sort((a, b) => a.localeCompare(b, 'de'));
+  $('alben').innerHTML = '';
+  if (namen.length) ['Alle', ...namen].forEach(n => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', n === album);
+    b.onclick = () => { album = n; for (const x of $('alben').children) x.setAttribute('aria-pressed', x === b); zeigen(); };
+    $('alben').appendChild(b);
+  });
+  zeigen();
+}
+
+function spalten() { const w = $('raster').clientWidth; return w < 560 ? 1 : w < 980 ? 2 : 3; }
+
+function zeigen() {
+  sicht = album === 'Alle' ? fotos : fotos.filter(f => f.album === album);
+  const n = sicht.length;
+  $('zahl').textContent = n ? n + (n === 1 ? ' Bild' : ' Bilder') : '';
+  if (KONFIG.hinweis) { const em = document.createElement('em'); em.textContent = KONFIG.hinweis; $('zahl').appendChild(em); }
+  const raster = $('raster');
+  raster.innerHTML = '';
+  if (!n) {
+    raster.innerHTML = '<div class="leer" style="flex:1"><p>Bald gibt es hier Bilder zu sehen.</p><small>Schau gern später wieder vorbei.</small></div>';
+    return;
+  }
+  spaltenZahl = spalten();
+  const sp = Array.from({ length: spaltenZahl }, () => { const d = document.createElement('div'); d.className = 'spalte'; raster.appendChild(d); return d; });
+  sicht.forEach((f, i) => {
+    const fig = document.createElement('figure'); fig.className = 'foto';
+    const btn = document.createElement('button'); btn.className = 'rahmen'; btn.type = 'button';
+    btn.setAttribute('aria-label', (f.titel || 'Bild ' + (i + 1)) + ' vergrößern');
+    const img = new Image();
+    img.loading = i < spaltenZahl * 2 ? 'eager' : 'lazy'; img.decoding = 'async'; img.alt = f.titel || '';
+    img.onload = () => { if (img.naturalWidth) btn.style.aspectRatio = f.verhaeltnis = img.naturalWidth + '/' + img.naturalHeight; fig.classList.add('da'); };
+    img.onerror = () => fig.remove();
+    img.src = f.src;
+    if (f.verhaeltnis) btn.style.aspectRatio = f.verhaeltnis;
+    btn.appendChild(img);
+    btn.onclick = () => oeffnen(i);
+    const cap = document.createElement('figcaption'); cap.textContent = f.titel;
+    fig.append(btn, cap);
+    sp[i % spaltenZahl].appendChild(fig);
+  });
+}
+
+// ===== Lightbox =====
+const lb = $('lb'), lbBild = $('lbBild');
+let vorher = null;
+function oeffnen(i) {
+  vorher = document.activeElement;
+  lb.classList.add('auf'); lb.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  gehe(i); $('lbZu').focus();
+}
+function schliessen() {
+  lb.classList.remove('auf'); lb.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = ''; aktuell = -1;
+  if (vorher) vorher.focus();
+}
+function gehe(i) {
+  const n = sicht.length; if (!n) return;
+  aktuell = (i + n) % n;
+  const f = sicht[aktuell];
+  lbBild.style.opacity = 0;
+  lbBild.onload = () => { lbBild.style.opacity = 1; };
+  lbBild.src = f.src; lbBild.alt = f.titel || '';
+  $('lbZahl').textContent = (aktuell + 1) + ' / ' + n;
+  const t = $('lbText'); t.innerHTML = '';
+  if (f.titel) { const b = document.createElement('b'); b.textContent = f.titel; t.appendChild(b); }
+  if (f.album) t.appendChild(document.createTextNode(f.album));
+  [1, -1].forEach(d => { const p = new Image(); p.src = sicht[(aktuell + d + n) % n].src; });
+}
+$('lbZu').onclick = schliessen;
+$('lbZurueck').onclick = () => gehe(aktuell - 1);
+$('lbWeiter').onclick = () => gehe(aktuell + 1);
+$('buehne').addEventListener('click', e => { if (e.target === $('buehne')) schliessen(); });
+document.addEventListener('keydown', e => {
+  if (aktuell < 0) return;
+  if (e.key === 'Escape') schliessen();
+  else if (e.key === 'ArrowLeft') gehe(aktuell - 1);
+  else if (e.key === 'ArrowRight') gehe(aktuell + 1);
+  else if (e.key === 'Tab') { // Fokus in der Lightbox halten
+    const k = [...lb.querySelectorAll('button')].filter(b => b.offsetParent);
+    const i = k.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); k[k.length - 1].focus(); }
+    else if (!e.shiftKey && i === k.length - 1) { e.preventDefault(); k[0].focus(); }
+  }
+});
+let startX = null;
+$('buehne').addEventListener('pointerdown', e => { startX = e.clientX; });
+$('buehne').addEventListener('pointerup', e => {
+  if (startX === null) return;
+  const dx = e.clientX - startX; startX = null;
+  if (Math.abs(dx) > 50) gehe(aktuell + (dx < 0 ? 1 : -1));
+});
+
+const beobachter = new ResizeObserver(() => { if (fotos.length && spalten() !== spaltenZahl) zeigen(); });
+beobachter.observe($('raster'));
+laden();
+}
+</script>
+</body>
+</html>
